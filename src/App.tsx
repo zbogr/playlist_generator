@@ -19,6 +19,18 @@ function App() {
     setPlaylist(prev => prev.filter(track => track.id !== id))
   }
   const totalDuration = playlist.reduce((sum, track) => sum + track.duration, 0)
+  const [favorites, setFavorites] = useState<Set<string>>(new Set())
+  function toggleFavorite(id: string) {
+    setFavorites(prev => {
+      const next = new Set(prev)
+      if (next.has(id)) {
+        next.delete(id)
+      } else {
+        next.add(id)
+      }
+      return next
+    })
+  }
   return (
     <main className="min-h-svh flex flex-col items-center justify-center">
       <h1 className="text-2xl font-bold text-gray-900 p-4">Генератор плейлистів</h1>
@@ -31,12 +43,12 @@ function App() {
       />
       <ul className="flex flex-col gap-2">
         {results.map((track) => (
-          <TrackRow key={track.id} track={track} onAdd={addToPlaylist} />
+          <TrackRow key={track.id} track={track} onAdd={addToPlaylist} favorite={favorites.has(track.id)} onToggleFavorite={toggleFavorite} />
         ))}
       </ul>
       <h2 className="text-xl font-semibold text-gray-800 p-4 text-center">Мій плейлист
         <span aria-live="polite" className=" flex ml-2 text-sm font-normal text-gray-600">
-          Кількість треків: {playlist.length}, Загальна тривалість: {formatDuration(totalDuration)}
+          Кількість треків: {playlist.length}, Загальна тривалість: {formatDuration(totalDuration)} Улюблені треки: {favorites.size}
         </span>
       </h2>
       {playlist.length === 0 ? (
@@ -44,7 +56,7 @@ function App() {
       ) : (
         <ul className="flex flex-col gap-2">
           {playlist.map((track) => (
-            <TrackRow key={track.id} track={track} onRemove={removeFromPlaylist} />
+            <TrackRow key={track.id} track={track} onRemove={removeFromPlaylist} favorite={favorites.has(track.id)} onToggleFavorite={toggleFavorite} />
           ))}
         </ul>
       )}
